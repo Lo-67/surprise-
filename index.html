@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Une question 🥰</title>
+  <style>
+    :root { --yes-scale: 1; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ffe6f0, #e8f0ff);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* Carte plus grande */
+    .card {
+      width: min(900px, 94vw);
+      min-height: 520px;
+      padding: 40px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 50px rgba(0,0,0,0.14);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 44px);
+      line-height: 1.15;
+    }
+
+    /* Arène plus grande */
+    .arena {
+      position: relative;
+      height: 360px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      padding: 16px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Départ à gauche */
+    #yes {
+      position: absolute;
+      left: 70px;
+      top: 160px;
+      background: #22c55e;
+      color: white;
+      transform: scale(var(--yes-scale));
+      transform-origin: center;
+      transition: transform 160ms ease;
+    }
+
+    /* Départ à droite */
+    #no {
+      position: absolute;
+      right: 70px;
+      left: auto;
+      top: 160px;
+      background: #ef4444;
+      color: white;
+      transition: left 120ms ease, top 120ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Est-ce que tu veux être ma copine ? 💖</h1>
+
+    <div class="arena" id="arena">
+      <button id="yes">Oui</button>
+      <button id="no">Non</button>
+    </div>
+  </div>
+
+  <script>
+    const arena = document.getElementById("arena");
+    const card  = document.getElementById("card");
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+
+    let yesScale = 1;
+    const margin = 14;      // évite que le bouton sorte de l'arène
+    const GROW_STEP = 0.03; // vitesse de grossissement demandée
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function moveNoButton() {
+      const a = arena.getBoundingClientRect();
+      const n = noBtn.getBoundingClientRect();
+
+      const maxLeft = a.width  - n.width  - margin;
+      const maxTop  = a.height - n.height - margin;
+
+      const newLeft = clamp(Math.random() * maxLeft, margin, maxLeft);
+      const newTop  = clamp(Math.random() * maxTop,  margin, maxTop);
+
+      // Important: au départ le bouton est positionné avec "right".
+      // Dès qu'on le déplace, on repasse en "left/top".
+      noBtn.style.right = "auto";
+      noBtn.style.left = `${newLeft}px`;
+      noBtn.style.top  = `${newTop}px`;
+
+      // Grossir "Oui" sans taille max
+      yesScale += GROW_STEP;
+      document.documentElement.style.setProperty("--yes-scale", yesScale.toFixed(2));
+    }
+
+    function isNear(e) {
+      const n = noBtn.getBoundingClientRect();
+      const x = e.clientX;
+      const y = e.clientY;
+
+      const cx = n.left + n.width / 2;
+      const cy = n.top  + n.height / 2;
+
+      const dist = Math.hypot(x - cx, y - cy);
+
+      // zone de fuite
+      const fleeRadius = Math.max(n.width, n.height) * 0.95;
+      return dist < fleeRadius;
+    }
+
+    // Desktop: fuit quand la souris approche
+    arena.addEventListener("mousemove", (e) => {
+      if (isNear(e)) moveNoButton();
+    });
+
+    // Mobile: fuit quand on essaie de toucher/cliquer dessus
+    noBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // Action du bouton "Oui"
+    yesBtn.addEventListener("click", () => {
+      card.innerHTML = `
+        <h1>c'est bien tu as fais le bon choix 😈🤣</h1>
+      `;
+    });
+  </script>
+</body>
+</html>
